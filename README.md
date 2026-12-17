@@ -2,6 +2,12 @@
 
 > **Ce prototype a été écrit et testé par Claude (Opus 5.5, Anthropic)** à partir de mon cahier des charges :
 > le code, les tests de validité et l'essai court décrit en bas de cette page.
+>
+> **La découverte qui fait marcher `hybrid_noprop` revient à Gemini 4 Neon** (`gemini-4-neon-high`, dans
+> Google Antigravity). À partir du même cahier des charges, Gemini a été le premier à obtenir **98,4 % en
+> free-running à T = 4 avec des fenêtres de 2 blocs**, sans rétropropagation globale. Son code, ses logs et
+> la commande exacte sont dans [`gemini-4-neon/`](gemini-4-neon/PROVENANCE.md). Voir la section
+> « Ce que Gemini 4 Neon a trouvé ».
 
 Prototype qui teste une extension de NoProp-DT (Li, Teh, Pascanu, 2025). Dans NoProp pur, chaque
 bloc apprend seul à débruiter l'étiquette, sans recevoir de gradient des blocs qui le suivent.
@@ -27,6 +33,7 @@ python run_experiments.py plots --exp results/ablation     # refaire tableau + f
 ```
 
 Options communes : `--steps` (8000 par défaut), `--n-blocks` (4), `--weighting snr|uniform`,
+`--z-init default|zero` (zero = correction de Gemini 4 Neon, voir plus bas),
 `--alpha-max` (0,99), `--eta`, `--label-embed identity|orthogonal`, `--batch-size`, `--lr`, `--device`.
 Un run terminé n'est pas relancé (reprise après une mise en veille du PC) ; `--force` pour refaire.
 
@@ -45,6 +52,7 @@ Sorties : `results/<expérience>/summary.csv`, `runs/<run>/{summary.json, histor
 | `run_experiments.py` | commandes `ablation`, `sweep`, `windows`, `single`, `plots` |
 | `tests/test_sanity.py` | données, planning, absence de fuite de gradient, myopie à 1 bloc |
 | `results/essai_*` | l'essai court (voir en bas) |
+| `gemini-4-neon/` | le prototype de Gemini 4 Neon, qui a fait marcher l'hybride à T = 4 (voir `PROVENANCE.md`) |
 
 ## Les 5 variantes (même architecture, mêmes graines)
 
@@ -142,7 +150,8 @@ Un bloc seul plafonne à 9,9 %, sous le devin fréquentiel (11,5 %). Deux blocs 
 | `hybrid_noprop` | 6,3 % | 73,2 % | 42,6 | 119 Mo |
 
 Ce qu'on en tire pour l'instant :
-- **`hybrid_noprop` ne marche pas en 4000 pas.** Il fait autant que NoProp pur. La seule variante locale
+- **`hybrid_noprop` ne marche pas en 4000 pas avec ces réglages.** Il fait autant que NoProp pur.
+  Gemini 4 Neon l'a fait marcher ensuite, voir la section suivante. La seule variante locale
   qui progresse est `window_no_rail` : 9,9 % au pas 3000, 16,6 % au pas 4000. C'est peut-être le début du
   saut que `global_bp` fait au pas 750.
 - **La précision teacher-forced (~70 %) est trompeuse.** Le bloc 4 reçoit z_3 ≈ 0,92 · u_y + 0,38 · bruit
@@ -162,6 +171,45 @@ Pistes pour le benchmark complet :
 - `hybrid_noprop` avec `--weighting uniform`. Avec les poids SNR, le bloc 3 obéit surtout au bloc 4
   (poids 186 contre 9,7), et le bloc 4 recopie z. Le gradient qu'il renvoie dans le brouillon ne pousse
   donc probablement pas vers l'induction. C'est une hypothèse, pas encore vérifiée.
+
+## Ce que Gemini 4 Neon a trouvé (17 décembre 2026)
+
+Gemini 4 Neon (`gemini-4-neon-high`, Google Antigravity) a reçu le même cahier des charges. **C'est lui qui a
+trouvé comment faire marcher `hybrid_noprop` à T = 4.** Le prototype de Claude échouait dans les mêmes conditions.
+
+Son run décisif : `hybrid_noprop`, T = 4, w = 2, d_m = 32, lr 2e-3, batch 128, 2500 pas, graine 0, sur CPU.
+
+| pas | free-running | teacher-forced | sortie anticipée free (blocs 1 à 4) |
+|---|---|---|---|
+| 2000 | 4,1 % | 42,8 % | 6 / 6 / 5 / 6 % |
+| 2500 | **98,4 %** | 98,6 % | 5 / **99** / 99 / 99 % |
+
+La sonde linéaire m_1[i] → x_{i−1} atteint 96,6 %, et 99,2 % à la position d'induction.
+
+**Pourquoi c'est le vrai test :** à T = 4 et w = 2, les pertes des blocs 3 et 4 n'atteignent jamais le
+bloc 1. Le circuit se forme dans les blocs 1 et 2 : le bloc 1 écrit le token précédent dans le brouillon,
+et le bloc 2 fait l'induction. Le bloc 1 a appris ce rôle uniquement grâce au gradient du bloc 2,
+transmis par le brouillon. C'est exactement l'hypothèse du cahier des charges.
+
+**Ses trois corrections**, dans l'ordre où il les a trouvées (le détail heure par heure est dans `gemini-4-neon/PROVENANCE.md`) :
+1. **Brouillon** : `LayerNorm(d_m)` à l'entrée et projections initialisées orthogonales. Dans son code, le
+   brouillon perdait environ 9 fois sa variance d'un bloc à l'autre.
+2. **Rail z initialisé à zéro** (style DiT / AdaLN-Zero) : au départ, z_0 est du bruit pur, et sans cette
+   initialisation ce bruit est ajouté à chaque token dès le pas 0.
+3. **Taux d'apprentissage 2e-3 au lieu de 5e-3** : à 5e-3, même `global_bp` n'apprenait pas.
+
+**Reproduit par Claude** sur une autre machine (Linux, torch 2.7.1 au lieu de 2.15), avec son code et sa
+commande sans aucune modification : chiffres identiques jusqu'au pas 2000, puis 98,6 % en free-running au
+pas 2500, et une sonde à 96,8 %. Voir `gemini-4-neon/logs/reproduction_par_claude_linux_torch2.7.1.log`.
+
+**Vérification dans le code de Claude : en cours.** La correction n° 2 est reprise ici sous l'option
+`--z-init zero`. Elle est testée seule (lr 1e-3, sans la correction n° 1), sur 3 graines et 5000 pas,
+contre 3 graines témoins. Résultats à venir dans `results/verif_gemini/`.
+
+**Ce qui reste ouvert :**
+- une seule graine pour le run de Gemini ;
+- un circuit de 2 couches dans une fenêtre de 2. Un circuit plus long que la fenêtre peut-il se former ?
+  C'est le rôle de la tâche à 2 sauts (`run_experiments.py windows`).
 
 ## Reproductibilité
 

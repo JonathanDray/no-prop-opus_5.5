@@ -32,6 +32,7 @@ class ModelConfig:
     alpha_max: float = 0.99
     eta: float = 1.0
     weighting: str = "snr"
+    z_init: str = "default"  # "zero" : projection du rail initialisée à zéro (trouvé par Gemini 4 Neon)
 
     @property
     def d_y(self) -> int:
@@ -80,6 +81,13 @@ class Block(nn.Module):
         self.tok = nn.Embedding(cfg.vocab_size, d)
         self.m_in = nn.Linear(cfg.d_m, d, bias=False) if cfg.d_m > 0 else None
         self.z_in = nn.Linear(cfg.d_y, d) if cfg.use_rail else None
+        if self.z_in is not None and cfg.z_init == "zero":
+            # Au départ, z_0 et z_1 sont presque du bruit pur : sans ça, ce bruit est ajouté à
+            # chaque token dès le pas 0 (idée AdaLN-Zero, trouvée par Gemini 4 Neon pour ce projet).
+            nn.init.zeros_(self.z_in.weight)
+            nn.init.zeros_(self.z_in.bias)
+        elif cfg.z_init != "default":
+            raise ValueError(f"z_init inconnu : {cfg.z_init}")
         self.ln1 = nn.LayerNorm(d)
         self.attn = CausalSelfAttention(d, cfg.n_heads, cfg.seq_len)
         self.ln2 = nn.LayerNorm(d)

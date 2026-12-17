@@ -49,6 +49,7 @@ class RunConfig:
     use_rail: bool = True
     label_embed: str = "identity"
     weighting: str = "snr"
+    z_init: str = "default"
     alpha_max: float = 0.99
     eta: float = 1.0
     ce_weight: float = 1.0
@@ -70,7 +71,7 @@ class RunConfig:
                            n_blocks=self.n_blocks, d_model=self.d_model, n_heads=self.n_heads,
                            d_mlp=self.d_mlp, d_m=self.d_m, use_rail=self.use_rail,
                            label_embed=self.label_embed, alpha_max=self.alpha_max,
-                           eta=self.eta, weighting=self.weighting)
+                           eta=self.eta, weighting=self.weighting, z_init=self.z_init)
 
     def task_config(self) -> TaskConfig:
         return TaskConfig(self.task, self.vocab_size, self.seq_len)
@@ -78,7 +79,9 @@ class RunConfig:
     @property
     def run_name(self) -> str:
         w = "global" if self.mode == "global" else f"w{self.window}"
-        return f"{self.variant}_{self.task}_T{self.n_blocks}_dm{self.d_m}_{w}_s{self.seed}"
+        extra = "_z0" if self.z_init == "zero" else ""
+        extra += "" if self.lr == 1e-3 else f"_lr{self.lr:g}"
+        return f"{self.variant}_{self.task}_T{self.n_blocks}_dm{self.d_m}_{w}{extra}_s{self.seed}"
 
 
 VARIANTS: dict[str, dict] = {

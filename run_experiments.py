@@ -35,6 +35,8 @@ def common_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--weighting", choices=["snr", "uniform"], default="snr")
     p.add_argument("--alpha-max", type=float, default=0.99)
     p.add_argument("--eta", type=float, default=1.0)
+    p.add_argument("--z-init", choices=["default", "zero"], default="default",
+                   help="zero : projection du rail initialisée à zéro (correction trouvée par Gemini 4 Neon)")
     p.add_argument("--label-embed", choices=["identity", "orthogonal"], default="identity")
     p.add_argument("--device", default="auto")
     p.add_argument("--no-probe", action="store_true")
@@ -44,7 +46,7 @@ def common_args(p: argparse.ArgumentParser) -> None:
 def base_overrides(a: argparse.Namespace) -> dict:
     return dict(steps=a.steps, n_blocks=a.n_blocks, batch_size=a.batch_size, lr=a.lr,
                 eval_every=a.eval_every, weighting=a.weighting, alpha_max=a.alpha_max,
-                eta=a.eta, label_embed=a.label_embed, device=a.device, probe=not a.no_probe)
+                eta=a.eta, label_embed=a.label_embed, z_init=a.z_init, device=a.device, probe=not a.no_probe)
 
 
 def run_one(cfg: RunConfig, exp_dir: Path, force: bool) -> None:
@@ -148,6 +150,7 @@ def main() -> None:
     p.add_argument("--task", default="induction", choices=["induction", "induction2"])
     p.add_argument("--d-m", type=int)
     p.add_argument("--window", type=int)
+    p.add_argument("--label", default=None, help="nom affiché dans le tableau et les figures")
     p.add_argument("--name", default="single")
 
     p = sub.add_parser("plots", help="refaire tableau et figures d'une expérience")
@@ -177,7 +180,9 @@ def main() -> None:
                         for w in a.windows]
         elif a.cmd == "single":
             extra = {k: v for k, v in (("d_m", a.d_m), ("window", a.window)) if v is not None}
-            configs.append(make_config(a.variant, task=a.task, seed=seed, tags={"label": a.variant}, **extra, **ov))
+            label = a.label or (a.variant + (" + z zéro" if a.z_init == "zero" else "")
+                                + ("" if a.lr == 1e-3 else f" lr={a.lr:g}"))
+            configs.append(make_config(a.variant, task=a.task, seed=seed, tags={"label": label}, **extra, **ov))
 
     print(f"{len(configs)} runs -> {exp_dir}")
     for cfg in configs:

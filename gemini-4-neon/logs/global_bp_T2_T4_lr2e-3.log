@@ -1,0 +1,9 @@
+=== global_bp T=2, lr=0.003 ===
+[global_bp                  | dm=32] step  500/1500 | loss=3.401 | FR=0.078 | TF=0.078 | gap=+0.000 | EE_FR=[0.04, 0.08]
+[global_bp                  | dm=32] step 1000/1500 | loss=1.852 | FR=0.996 | TF=0.996 | gap=+0.000 | EE_FR=[0.04, 1.00]
+[global_bp                  | dm=32] step 1500/1500 | loss=0.005 | FR=0.998 | TF=0.998 | gap=+0.000 | EE_FR=[0.03, 1.00]
+=== global_bp T=4, lr=0.002 ===
+[global_bp                  | dm=32] step  500/2500 | loss=3.400 | FR=0.082 | TF=0.082 | gap=+0.000 | EE_FR=[0.03, 0.04, 0.04, 0.08]
+[global_bp                  | dm=32] step 1000/2500 | loss=2.159 | FR=0.994 | TF=0.994 | gap=+0.000 | EE_FR=[0.03, 0.02, 0.03, 0.99]
+[global_bp                  | dm=32] step 1500/2500 | loss=0.012 | FR=0.998 | TF=0.998 | gap=+0.000 | EE_FR=[0.03, 0.03, 0.04, 1.00]
+[global_bp                  | dm=32] step 2000/2500 | loss=0.004 | FR=1.000 | TF=1.000 | gap=+0.000 | EE_FR=[0.04, 0.03, 0.04, 1.00]

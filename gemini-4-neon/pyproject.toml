@@ -1,0 +1,11 @@
+[project]
+name = "noprop-hybrid"
+version = "0.1.0"
+description = "Split-Channel NoProp-DT with Overlapping Windows for Multi-Layer Induction Circuits"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2.0",
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "pytest>=8.0.0",
+]

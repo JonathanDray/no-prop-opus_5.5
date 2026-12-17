@@ -1,0 +1,8 @@
+=== hybrid_noprop T=4, lr=0.002 ===
+[hybrid_noprop              | dm=32] step  500/2500 | loss=9.353 | FR=0.033 | TF=0.205 | gap=+0.172 | EE_FR=[0.03, 0.02, 0.04, 0.03]
+[hybrid_noprop              | dm=32] step 1000/2500 | loss=7.571 | FR=0.047 | TF=0.275 | gap=+0.229 | EE_FR=[0.03, 0.02, 0.06, 0.07]
+[hybrid_noprop              | dm=32] step 1500/2500 | loss=6.566 | FR=0.041 | TF=0.363 | gap=+0.322 | EE_FR=[0.06, 0.06, 0.07, 0.05]
+[hybrid_noprop              | dm=32] step 2000/2500 | loss=5.556 | FR=0.041 | TF=0.428 | gap=+0.387 | EE_FR=[0.06, 0.06, 0.05, 0.06]
+[hybrid_noprop              | dm=32] step 2500/2500 | loss=3.506 | FR=0.986 | TF=0.990 | gap=+0.004 | EE_FR=[0.05, 1.00, 1.00, 1.00]
+PROBE [hybrid_noprop T=4, lr=2e-3]: val_acc=0.968, ind_pos=1.000
+fin, code 0
