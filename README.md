@@ -126,7 +126,7 @@ en w = 2. Il voudrait dire qu'un circuit plus long que la fenêtre peut apparaî
 ## Essai court (fait par Claude, 17 décembre 2026)
 
 Une seule graine, 4000 pas, T = 4, sur une RTX 4060. Ce sont des premiers chiffres, pas un verdict.
-Le benchmark complet (3 graines, sweep en d_m) reste à lancer. Tableau et figures : `results/essai_ablation/`.
+Le benchmark complet (3 graines, sweep en d_m) reste à lancer. Tableaux et figures : `results/essai_ablation/` et `results/essai_windows/`.
 
 **Tests de validité : tous verts.** Aucune fuite de gradient pour w = 1, 2, 3, avec ou sans rail.
 Un bloc seul plafonne à 9,9 %, sous le devin fréquentiel (11,5 %). Deux blocs en backprop atteignent 100 %.
@@ -150,8 +150,12 @@ Ce qu'on en tire pour l'instant :
   sous le devin fréquentiel.
 - **Le circuit de `global_bp` est dans les blocs 3 et 4, pas 1 et 2.** La sonde « token précédent » vaut
   1,00 sur m_3 mais 0,13 sur m_1, et le token B se lit à 1,00 dans m_4. Sonder seulement m_1 manquerait le circuit.
-- **Tâche à 2 sauts : essai trop court.** `global_bp` lui-même reste à 11,6 % après 4000 pas, au niveau du
-  devin. Les runs w = 1 (6,4 %) et w = 2 (5,6 %) ne disent donc rien pour l'instant.
+- **Tâche à 2 sauts : essai trop court** (`results/essai_windows/`). `global_bp` lui-même reste à 11,6 %
+  après 4000 pas, sous le devin (12,3 %). Les fenêtres échouent toutes : 6,4 % (w = 1), 5,6 % (w = 2),
+  5,9 % (w = 3), 5,4 % (w = 4). Comme la référence échoue aussi, on ne peut rien conclure sur la largeur.
+  Il faut d'abord que `global_bp` réussisse, donc beaucoup plus de pas.
+- **Le coût grandit avec la fenêtre** : 24 / 44 / 69 / 88 ms par pas et 77 / 119 / 160 / 201 Mo de VRAM
+  pour w = 1 / 2 / 3 / 4. À w = 4, on retrouve presque la mémoire de `global_bp` (194 Mo).
 
 Pistes pour le benchmark complet :
 - `--steps 20000`, parce que l'apprentissage local est nettement plus lent que la backprop globale.
