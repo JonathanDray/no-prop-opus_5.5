@@ -1,0 +1,166 @@
+# NoProp à fenêtres : un brouillon pour faire coopérer les blocs
+
+> **Ce prototype a été écrit et testé par Claude (Opus 5.5, Anthropic)** à partir de mon cahier des charges :
+> le code, les tests de validité et l'essai court décrit en bas de cette page.
+
+Prototype qui teste une extension de NoProp-DT (Li, Teh, Pascanu, 2025). Dans NoProp pur, chaque
+bloc apprend seul à débruiter l'étiquette, sans recevoir de gradient des blocs qui le suivent.
+Un algorithme qui a besoin de plusieurs couches, comme une tête d'induction, ne peut donc pas se former.
+
+L'extension ajoute deux mécanismes :
+1. **un brouillon libre** m_t (L × d_m, un vecteur par position) qui circule entre les blocs à côté du
+   rail NoProp z_t. Aucune perte ne porte directement sur lui ;
+2. **des fenêtres de rétropropagation** de largeur w : la perte du bloc t remonte jusqu'au bloc t−w+1,
+   pas plus loin.
+
+## Lancer
+
+Python 3.11 ou plus, `pip install -r requirements.txt` (torch, numpy, matplotlib). GPU CUDA conseillé,
+le CPU marche aussi, mais plus lentement.
+
+```bash
+python tests/test_sanity.py                                # OBLIGATOIRE avant tout (≈ 40 s sur GPU)
+python run_experiments.py ablation --seeds 0 1 2           # les 5 variantes
+python run_experiments.py sweep --dms 0 2 4 8 16 32 64     # transition de phase en d_m
+python run_experiments.py windows --windows 1 2 3 4        # tâche à 2 sauts (extension)
+python run_experiments.py plots --exp results/ablation     # refaire tableau + figures
+```
+
+Options communes : `--steps` (8000 par défaut), `--n-blocks` (4), `--weighting snr|uniform`,
+`--alpha-max` (0,99), `--eta`, `--label-embed identity|orthogonal`, `--batch-size`, `--lr`, `--device`.
+Un run terminé n'est pas relancé (reprise après une mise en veille du PC) ; `--force` pour refaire.
+
+Sorties : `results/<expérience>/summary.csv`, `runs/<run>/{summary.json, history.csv}`, `figures/*.png`.
+
+## Fichiers
+
+| fichier | rôle |
+|---|---|
+| `data.py` | tâches `induction` (… A B … A → B) et `induction2` (… A B … B C … A → C), générées à la volée |
+| `schedule.py` | planning cosinus, poids SNR, coefficients a, b, c de la postérieure NoProp-DT |
+| `model.py` | `Block` (1 couche Transformer causale + RoPE), `NoPropNet`, inférence free-running / teacher-forced |
+| `trainer.py` | variantes, pertes locales par fenêtres, backprop globale, évaluation, boucle d'entraînement |
+| `probes.py` | sondes linéaires sur les brouillons m_t |
+| `plots.py` | figures |
+| `run_experiments.py` | commandes `ablation`, `sweep`, `windows`, `single`, `plots` |
+| `tests/test_sanity.py` | données, planning, absence de fuite de gradient, myopie à 1 bloc |
+| `results/essai_*` | l'essai court (voir en bas) |
+
+## Les 5 variantes (même architecture, mêmes graines)
+
+| variante | d_m | w | rail z | entraînement |
+|---|---|---|---|---|
+| `global_bp` | 32 | - | non | backprop de bout en bout, CE sur la sortie finale (plafond) |
+| `noprop_pure` | 0 | 1 | oui | NoProp-DT pur |
+| `noprop_scratchpad_detached` | 32 | 1 | oui | brouillon transmis mais détaché |
+| `window_no_rail` | 32 | 2 | non | perte directe ‖û_t − u_y‖² à chaque bloc, fenêtres de 2 |
+| `hybrid_noprop` | 32 | 2 | oui | l'hypothèse testée |
+
+## Choix d'implémentation sur les points délicats
+
+**Convention de temps.** t = 0 est le bruit pur (ᾱ_0 = 0), t = T le signal (ᾱ_T plafonné à 0,99).
+Cosinus : ᾱ_t = cos²(π/2 · (1 − t/T)). Pour T = 4 : ᾱ = 0 / 0,146 / 0,5 / 0,854 / 0,99.
+
+**Transition postérieure (inférence).** Avec α_{t−1} = ᾱ_{t−1}/ᾱ_t :
+z_t = a_t · û_t + b_t · z_{t−1} + √c_t · ε, où
+a_t = √ᾱ_t (1 − α_{t−1}) / (1 − ᾱ_{t−1}), b_t = √α_{t−1} (1 − ᾱ_t) / (1 − ᾱ_{t−1}),
+c_t = (1 − α_{t−1})(1 − ᾱ_t) / (1 − ᾱ_{t−1}).
+C'est la postérieure gaussienne exacte q(z_t | z_{t−1}, y), où l'on remplace u_y par û_t.
+Pour T = 4 : a = 0,383 / 0,586 / 0,765 / 0,936, b = 0 / 0,317 / 0,224 / 0,063, c = 0,854 / 0,414 / 0,121 / 0,009.
+Le test vérifie que si û_t = u_y, la transition redonne exactement la bonne marginale (moyenne et variance).
+
+**Pondération des fenêtres.** Chaque perte L_t est calculée **une seule fois**, en rejouant les blocs
+s..t avec s = max(1, t − w + 1), et le brouillon d'entrée m_{s−1} est détaché. En w = 2 le bloc t reçoit donc
+exactement ∂L_t/∂θ_t + ∂L_{t+1}/∂θ_t (par m_t). Rien n'est compté deux fois. Les gradients de toutes les
+fenêtres s'accumulent, puis il y a un seul `optimizer.step()` par batch. Chaque fenêtre fait son `backward()`
+tout de suite, ce qui libère son graphe : le pic de VRAM grandit avec w, pas avec T.
+
+**Phase A.** Le cache des brouillons détachés n'est pas calculé par une passe `no_grad` séparée. On garde
+m_k.detach() la première fois que le bloc k est calculé dans une fenêtre. Les poids ne bougent pas pendant
+le batch, donc la valeur est la même qu'avec une passe A, et on ne la paie pas.
+
+**Poids SNR.** L_t = (T/2) · η · (SNR(t) − SNR(t−1)) · ‖û_t − u_y‖², plus une CE sur une tête linéaire
+qui lit û_T. Avec ᾱ_T = 1 le dernier poids serait infini, d'où le plafond à 0,99. Pour T = 4 et η = 1, les poids
+valent 0,34 / 1,66 / 9,66 / 186. Avec w = 1 c'est sans effet, parce qu'Adam traite chaque bloc à part. Avec
+w = 2 ça compte : le bloc 3 reçoit 186 venant du bloc 4, contre 9,7 pour sa propre perte. `--weighting uniform`
+met tous les poids à 1. Sans rail, les poids sont toujours 1.
+
+**Aucun poids partagé.** Chaque bloc a son propre plongement de tokens et RoPE n'a pas de paramètre.
+La tête de classification appartient au bloc T. Un poids partagé ouvrirait un chemin de gradient que les
+fenêtres ne contrôlent pas.
+
+**Le brouillon est le seul canal par position.** Chaque bloc relit x depuis zéro. Il n'y a pas de flux
+résiduel entre les blocs : tout ce qu'un bloc transmet au suivant, position par position, passe par m_t
+(d_m nombres par position). `global_bp` a la même contrainte, la comparaison est donc juste.
+
+**Écrêtage par bloc.** Le gradient est écrêté bloc par bloc (norme 1). Un écrêtage global multiplierait
+tous les blocs par un même facteur, ce qui les couplerait.
+
+**z injecté par addition** à toutes les positions (projection linéaire d_y → d_model).
+
+**Plongements de classes fixes :** identité (d_y = V = 32) par défaut, ou matrice orthogonale fixe.
+Une prédiction û_t se lit au plus proche plongement.
+
+## Mesures
+
+- **Teacher-forced** : z_{t−1} tiré de q(z_{t−1} | y) avec le vrai y. **Free-running** : z_0 ~ N(0, I),
+  m_0 = 0, puis la postérieure. L'écart entre les deux mesure le biais d'exposition. Attention : en
+  teacher-forced, les derniers blocs voient un z qui contient presque la réponse. Pour T = 4, z_3 vaut
+  0,92 · u_y + 0,38 · bruit. Leur précision teacher-forced est donc haute même s'ils ne raisonnent pas.
+- **Sortie anticipée** : précision de û_t à chaque bloc (free et teacher).
+- **Sondes linéaires** (`probes.py`), mesurées avant et après l'entraînement, en free-running :
+  `probe_prev_m{t}` (m_t[i] → x_{i−1}, la tête « token précédent »), `probe_cur_m1` (m_1[i] → x_i, contrôle),
+  `probe_bridge_m{t}` (m_t[dernier] → B, le token qui suit la première occurrence de A).
+- **Coût** : ms par pas d'entraînement (sans l'évaluation) et pic de VRAM pendant l'entraînement.
+- **Devin fréquentiel** : il répond le token le plus fréquent. C'est le plafond réaliste d'un modèle
+  myope, ≈ 11,5 % ici, au-dessus du hasard (1/31).
+
+## Extension : la tâche à 2 sauts (`windows`)
+
+La tâche d'induction demande 2 couches, exactement la largeur de la fenêtre. Un succès de `hybrid_noprop`
+montrerait donc qu'une fenêtre de 2 suffit pour un circuit de 2, ce qui est presque vrai par construction.
+`induction2` demande 3 couches : token précédent, puis A → B, puis B → C. On compare w = 1, 2, 3, 4 avec
+`global_bp` en référence. Prédiction : échec en w = 2, succès en w ≥ 3. Le cas intéressant est un succès
+en w = 2. Il voudrait dire qu'un circuit plus long que la fenêtre peut apparaître.
+
+## Essai court (fait par Claude, 17 décembre 2026)
+
+Une seule graine, 4000 pas, T = 4, sur une RTX 4060. Ce sont des premiers chiffres, pas un verdict.
+Le benchmark complet (3 graines, sweep en d_m) reste à lancer. Tableau et figures : `results/essai_ablation/`.
+
+**Tests de validité : tous verts.** Aucune fuite de gradient pour w = 1, 2, 3, avec ou sans rail.
+Un bloc seul plafonne à 9,9 %, sous le devin fréquentiel (11,5 %). Deux blocs en backprop atteignent 100 %.
+
+**Tâche d'induction, précision finale :**
+
+| variante | free-running | teacher-forced | ms / pas | pic VRAM |
+|---|---|---|---|---|
+| `global_bp` | 100 % (dès le pas 750) | 100 % | 20,0 | 194 Mo |
+| `noprop_pure` | 6,7 % | 68,1 % | 24,9 | 70 Mo |
+| `noprop_scratchpad_detached` | 6,8 % | 70,1 % | 27,2 | 77 Mo |
+| `window_no_rail` | 16,6 % (et ça monte encore) | 16,6 % | 35,1 | 119 Mo |
+| `hybrid_noprop` | 6,3 % | 73,2 % | 42,6 | 119 Mo |
+
+Ce qu'on en tire pour l'instant :
+- **`hybrid_noprop` ne marche pas en 4000 pas.** Il fait autant que NoProp pur. La seule variante locale
+  qui progresse est `window_no_rail` : 9,9 % au pas 3000, 16,6 % au pas 4000. C'est peut-être le début du
+  saut que `global_bp` fait au pas 750.
+- **La précision teacher-forced (~70 %) est trompeuse.** Le bloc 4 reçoit z_3 ≈ 0,92 · u_y + 0,38 · bruit
+  et recopie la réponse. En free-running, la chaîne empire même la prédiction : 11 % au bloc 1, 6 % au bloc 4,
+  sous le devin fréquentiel.
+- **Le circuit de `global_bp` est dans les blocs 3 et 4, pas 1 et 2.** La sonde « token précédent » vaut
+  1,00 sur m_3 mais 0,13 sur m_1, et le token B se lit à 1,00 dans m_4. Sonder seulement m_1 manquerait le circuit.
+- **Tâche à 2 sauts : essai trop court.** `global_bp` lui-même reste à 11,6 % après 4000 pas, au niveau du
+  devin. Les runs w = 1 (6,4 %) et w = 2 (5,6 %) ne disent donc rien pour l'instant.
+
+Pistes pour le benchmark complet :
+- `--steps 20000`, parce que l'apprentissage local est nettement plus lent que la backprop globale.
+- `hybrid_noprop` avec `--weighting uniform`. Avec les poids SNR, le bloc 3 obéit surtout au bloc 4
+  (poids 186 contre 9,7), et le bloc 4 recopie z. Le gradient qu'il renvoie dans le brouillon ne pousse
+  donc probablement pas vers l'induction. C'est une hypothèse, pas encore vérifiée.
+
+## Reproductibilité
+
+Graine fixe pour l'initialisation, les données, le bruit du rail, l'évaluation et les sondes. Le jeu
+d'évaluation (4096 séquences) est le même pour tous les runs. Sur GPU, l'attention (SDPA) peut donner
+de très petites différences d'un lancement à l'autre.
