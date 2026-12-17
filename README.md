@@ -151,7 +151,8 @@ Un bloc seul plafonne à 9,9 %, sous le devin fréquentiel (11,5 %). Deux blocs 
 
 Ce qu'on en tire pour l'instant :
 - **`hybrid_noprop` ne marche pas en 4000 pas avec ces réglages.** Il fait autant que NoProp pur.
-  Gemini 4 Neon l'a fait marcher ensuite, voir la section suivante. La seule variante locale
+  Gemini 4 Neon l'a fait marcher ensuite, et la vérification montre que 4000 pas étaient surtout trop
+  courts. Voir la section suivante. La seule variante locale
   qui progresse est `window_no_rail` : 9,9 % au pas 3000, 16,6 % au pas 4000. C'est peut-être le début du
   saut que `global_bp` fait au pas 750.
 - **La précision teacher-forced (~70 %) est trompeuse.** Le bloc 4 reçoit z_3 ≈ 0,92 · u_y + 0,38 · bruit
@@ -202,9 +203,28 @@ transmis par le brouillon. C'est exactement l'hypothèse du cahier des charges.
 commande sans aucune modification : chiffres identiques jusqu'au pas 2000, puis 98,6 % en free-running au
 pas 2500, et une sonde à 96,8 %. Voir `gemini-4-neon/logs/reproduction_par_claude_linux_torch2.7.1.log`.
 
-**Vérification dans le code de Claude : en cours.** La correction n° 2 est reprise ici sous l'option
-`--z-init zero`. Elle est testée seule (lr 1e-3, sans la correction n° 1), sur 3 graines et 5000 pas,
-contre 3 graines témoins. Résultats à venir dans `results/verif_gemini/`.
+**Vérification dans le code de Claude** (`results/verif_gemini/`). La correction n° 2 est reprise ici
+sous l'option `--z-init zero` et testée seule : lr 1e-3, sans la correction n° 1, batch 256, 5000 pas,
+3 graines, contre 3 graines témoins avec l'initialisation normale.
+
+| graine | initialisation normale | rail initialisé à zéro (correction de Gemini 4 Neon) |
+|---|---|---|
+| 0 | 19,5 %, en train de décoller (bloc 2 à 43 %) | **100 %** (99,9 % dès le pas 4000) |
+| 1 | 6,4 %, bloquée | **100 %** (68 % au pas 4000) |
+| 2 | **100 %** (62 % au pas 4000) | **100 %** (100 % dès le pas 4000) |
+| sonde m_1 → token précédent | 0,81 / 0,22 / 1,00 | 0,998 / 0,999 / 0,994 |
+
+Précision finale en free-running au pas 5000. Figure : `results/verif_gemini/figures/convergence.png`.
+
+Ce qu'on en conclut :
+- **L'hypothèse tient aussi dans le code de Claude.** Avec le rail initialisé à zéro, les 3 graines
+  atteignent 100 % en free-running. Le circuit est dans les blocs 1 et 2 : sortie anticipée de 6 % au bloc 1
+  et de 100 % au bloc 2. La sonde « pont » m_2[dernier] → B vaut 1,00 : le bloc 2 écrit la réponse dans son brouillon.
+- **La correction de Gemini 4 Neon rend l'apprentissage plus rapide et plus fiable**, mais elle n'est pas
+  strictement nécessaire ici : sans elle, 1 graine sur 3 atteint 100 % au pas 5000, une autre décolle, la
+  troisième reste bloquée.
+- **L'échec de l'essai court de Claude venait surtout d'un entraînement trop court** (4000 pas, avec un lr
+  qui décroît jusqu'au pas 4000).
 
 **Ce qui reste ouvert :**
 - une seule graine pour le run de Gemini ;

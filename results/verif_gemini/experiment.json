@@ -1,0 +1,26 @@
+{
+  "cmd": "single",
+  "out": "results",
+  "seeds": [
+    2
+  ],
+  "steps": 5000,
+  "n_blocks": 4,
+  "batch_size": 256,
+  "lr": 0.001,
+  "eval_every": 250,
+  "weighting": "snr",
+  "alpha_max": 0.99,
+  "eta": 1.0,
+  "z_init": "default",
+  "label_embed": "identity",
+  "device": "auto",
+  "no_probe": false,
+  "force": false,
+  "variant": "hybrid_noprop",
+  "task": "induction",
+  "d_m": null,
+  "window": null,
+  "label": null,
+  "name": "verif_gemini"
+}
