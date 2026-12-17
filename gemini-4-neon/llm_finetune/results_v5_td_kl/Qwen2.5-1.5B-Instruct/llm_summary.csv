@@ -1,0 +1,4 @@
+mode,val_ce,val_ppl,exact_match,format_acc,action_acc,tier_acc,peak_vram_mb,ms_per_step
+zero_shot,5.0457,155.36,0.0000,0.0000,0.0000,0.0000,0.0,0.0
+streaming_w2_td_kl,0.2810,1.32,0.0000,1.0000,1.0000,0.5500,3842.9,336.3
+streaming_w2_td_kl_strong,0.2947,1.34,0.0500,1.0000,1.0000,0.5500,3842.9,328.3

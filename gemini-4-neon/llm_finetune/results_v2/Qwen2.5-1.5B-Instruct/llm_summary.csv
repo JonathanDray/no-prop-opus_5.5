@@ -1,0 +1,5 @@
+mode,val_ce,val_ppl,exact_match,format_acc,action_acc,tier_acc,peak_vram_mb,ms_per_step
+zero_shot,5.0457,155.36,0.0000,0.0000,0.0000,0.0000,0.0,0.0
+global_bp_lora,0.2738,1.31,0.0000,1.0000,1.0000,0.6500,3828.0,169.1
+local_w1_lora,0.2988,1.35,0.0000,1.0000,1.0000,0.6000,3844.2,572.9
+window_w2_lora,0.2857,1.33,0.0000,1.0000,1.0000,0.5000,3843.6,749.9

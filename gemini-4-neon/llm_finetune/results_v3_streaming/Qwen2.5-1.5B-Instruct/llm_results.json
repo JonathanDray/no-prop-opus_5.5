@@ -1,0 +1,222 @@
+{
+  "zero_shot": {
+    "val_ce": 5.0457462981529835,
+    "val_ppl": 155.36020097537474,
+    "exact_match": 0.0,
+    "format_acc": 0.0,
+    "action_acc": 0.0,
+    "tier_acc": 0.0
+  },
+  "runs": [
+    {
+      "mode": "global_bp_ckpt_lora",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "num_layers": 28,
+      "lora_rank": 8,
+      "final": {
+        "val_ce": 0.2737764266112218,
+        "val_ppl": 1.3149207880765128,
+        "exact_match": 0.0,
+        "format_acc": 1.0,
+        "action_acc": 1.0,
+        "tier_acc": 0.65,
+        "step": 200,
+        "train_ce": 0.27761951569587956
+      },
+      "history": [
+        {
+          "val_ce": 0.299488173533083,
+          "val_ppl": 1.3491680908903039,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.6,
+          "step": 50,
+          "train_ce": 0.3302581036677126
+        },
+        {
+          "val_ce": 0.2804054339164356,
+          "val_ppl": 1.3236663627997336,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.8,
+          "step": 100,
+          "train_ce": 0.281001345316569
+        },
+        {
+          "val_ce": 0.28058164925697254,
+          "val_ppl": 1.323899633670961,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.8,
+          "step": 150,
+          "train_ce": 0.26903075556601247
+        },
+        {
+          "val_ce": 0.2737764266112218,
+          "val_ppl": 1.3149207880765128,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.65,
+          "step": 200,
+          "train_ce": 0.27761951569587956
+        }
+      ],
+      "peak_vram_mb": 3822.6533203125,
+      "ms_per_step": 338.07500890000256
+    },
+    {
+      "mode": "streaming_w2_lora",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "num_layers": 28,
+      "lora_rank": 8,
+      "final": {
+        "val_ce": 0.2831436493634269,
+        "val_ppl": 1.3272958133220085,
+        "exact_match": 0.0,
+        "format_acc": 1.0,
+        "action_acc": 1.0,
+        "tier_acc": 0.55,
+        "step": 200,
+        "train_ce": 0.27074250867289884
+      },
+      "history": [
+        {
+          "val_ce": 0.5037545446604571,
+          "val_ppl": 1.6549231035874958,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 0.6,
+          "tier_acc": 0.6,
+          "step": 50,
+          "train_ce": 0.5323546362704918
+        },
+        {
+          "val_ce": 0.34358885240217363,
+          "val_ppl": 1.4099987986975682,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.6,
+          "step": 100,
+          "train_ce": 0.3498174985249837
+        },
+        {
+          "val_ce": 0.3081898219441355,
+          "val_ppl": 1.3609593043604495,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.4,
+          "step": 150,
+          "train_ce": 0.2623241793724798
+        },
+        {
+          "val_ce": 0.2831436493634269,
+          "val_ppl": 1.3272958133220085,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.55,
+          "step": 200,
+          "train_ce": 0.27074250867289884
+        }
+      ],
+      "peak_vram_mb": 3840.0244140625,
+      "ms_per_step": 267.6732468249986
+    }
+  ],
+  "vram_scaling": {
+    "global_bp_ckpt_lora": [
+      {
+        "seq_len": 256,
+        "peak_vram_mb": 3326.74755859375,
+        "activation_overhead_mb": 352.89501953125,
+        "ms": 313.4619100001146,
+        "oom": false
+      },
+      {
+        "seq_len": 512,
+        "peak_vram_mb": 3366.87890625,
+        "activation_overhead_mb": 393.0263671875,
+        "ms": 405.76452999994217,
+        "oom": false
+      },
+      {
+        "seq_len": 1024,
+        "peak_vram_mb": 3463.1650390625,
+        "activation_overhead_mb": 489.3125,
+        "ms": 804.2341389998455,
+        "oom": false
+      },
+      {
+        "seq_len": 2048,
+        "peak_vram_mb": 3807.615234375,
+        "activation_overhead_mb": 833.7626953125,
+        "ms": 1653.3766929999274,
+        "oom": false
+      },
+      {
+        "seq_len": 4096,
+        "peak_vram_mb": 4641.228515625,
+        "activation_overhead_mb": 1667.3759765625,
+        "ms": 3493.619130999832,
+        "oom": false
+      },
+      {
+        "seq_len": 8192,
+        "peak_vram_mb": 6308.455078125,
+        "activation_overhead_mb": 3334.6025390625,
+        "ms": 8269.825617999913,
+        "oom": false
+      }
+    ],
+    "streaming_w2_lora": [
+      {
+        "seq_len": 256,
+        "peak_vram_mb": 3360.34130859375,
+        "activation_overhead_mb": 381.34716796875,
+        "ms": 371.74357999992935,
+        "oom": false
+      },
+      {
+        "seq_len": 512,
+        "peak_vram_mb": 3434.587890625,
+        "activation_overhead_mb": 455.59375,
+        "ms": 446.49203299991314,
+        "oom": false
+      },
+      {
+        "seq_len": 1024,
+        "peak_vram_mb": 3587.0986328125,
+        "activation_overhead_mb": 608.1044921875,
+        "ms": 714.6280080000906,
+        "oom": false
+      },
+      {
+        "seq_len": 2048,
+        "peak_vram_mb": 3880.1318359375,
+        "activation_overhead_mb": 901.1376953125,
+        "ms": 1435.1421350002056,
+        "oom": false
+      },
+      {
+        "seq_len": 4096,
+        "peak_vram_mb": 4553.4638671875,
+        "activation_overhead_mb": 1574.4697265625,
+        "ms": 2927.353350999965,
+        "oom": false
+      },
+      {
+        "seq_len": 8192,
+        "peak_vram_mb": 6121.5966796875,
+        "activation_overhead_mb": 3142.6025390625,
+        "ms": 6628.849676999835,
+        "oom": false
+      }
+    ]
+  }
+}

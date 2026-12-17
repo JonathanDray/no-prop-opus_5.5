@@ -1,0 +1,167 @@
+{
+  "command": "python /mnt/c/Users/Utilisateur/.gemini/antigravity/scratch/noprop_hybrid/rl_w1/run_induction2.py --modes global_bp_3layer --seeds 0 --steps 20000 --batch-size 256 --d-model 128 --lr 1e-3 --weight-decay 0.01 --warmup-steps 500 --eval-every 1000 --out-dir /mnt/c/Users/Utilisateur/.gemini/antigravity/scratch/noprop_hybrid/rl_w1/results_3_step0_bp_d128",
+  "args": {
+    "modes": [
+      "global_bp_3layer"
+    ],
+    "seeds": [
+      0
+    ],
+    "steps": 20000,
+    "batch_size": 256,
+    "group_size": 16,
+    "d_model": 128,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "lr_rl": 0.002,
+    "warmup_steps": 500,
+    "entropy_coef": 0.02,
+    "eval_every": 1000,
+    "b1_no_relbias": false,
+    "out_dir": "/mnt/c/Users/Utilisateur/.gemini/antigravity/scratch/noprop_hybrid/rl_w1/results_3_step0_bp_d128"
+  },
+  "device": "NVIDIA GeForce RTX 4060",
+  "runs": [
+    {
+      "mode": "global_bp_3layer",
+      "seed": 0,
+      "final": {
+        "step": 20000,
+        "val_acc": 0.15625,
+        "val_ce": 2.8567843437194824,
+        "elapsed_s": 220.90827814299973
+      },
+      "first_step_ge_99": null,
+      "time_to_99_s": null,
+      "fwd_to_99": null,
+      "fwd_total": {
+        "b1": 5120000,
+        "b2": 5120000,
+        "b3": 5120000
+      },
+      "elapsed_s": 220.90827814299973,
+      "history": [
+        {
+          "step": 1000,
+          "val_acc": 0.1015625,
+          "val_ce": 3.062607765197754,
+          "elapsed_s": 10.192175798999415
+        },
+        {
+          "step": 2000,
+          "val_acc": 0.130859375,
+          "val_ce": 2.951470375061035,
+          "elapsed_s": 20.771776034999675
+        },
+        {
+          "step": 3000,
+          "val_acc": 0.134765625,
+          "val_ce": 2.906646490097046,
+          "elapsed_s": 30.72576033199948
+        },
+        {
+          "step": 4000,
+          "val_acc": 0.125,
+          "val_ce": 2.9094250202178955,
+          "elapsed_s": 42.1166189609994
+        },
+        {
+          "step": 5000,
+          "val_acc": 0.119140625,
+          "val_ce": 2.9152140617370605,
+          "elapsed_s": 53.19874707599956
+        },
+        {
+          "step": 6000,
+          "val_acc": 0.107421875,
+          "val_ce": 2.8830459117889404,
+          "elapsed_s": 64.13512283399996
+        },
+        {
+          "step": 7000,
+          "val_acc": 0.111328125,
+          "val_ce": 2.901793956756592,
+          "elapsed_s": 73.88544904799983
+        },
+        {
+          "step": 8000,
+          "val_acc": 0.13671875,
+          "val_ce": 2.8591833114624023,
+          "elapsed_s": 84.24615658599942
+        },
+        {
+          "step": 9000,
+          "val_acc": 0.146484375,
+          "val_ce": 2.8730456829071045,
+          "elapsed_s": 93.97190701
+        },
+        {
+          "step": 10000,
+          "val_acc": 0.13671875,
+          "val_ce": 2.8583836555480957,
+          "elapsed_s": 105.45153060699977
+        },
+        {
+          "step": 11000,
+          "val_acc": 0.123046875,
+          "val_ce": 2.8701045513153076,
+          "elapsed_s": 115.33106830899942
+        },
+        {
+          "step": 12000,
+          "val_acc": 0.1328125,
+          "val_ce": 2.8699984550476074,
+          "elapsed_s": 125.85263531500004
+        },
+        {
+          "step": 13000,
+          "val_acc": 0.123046875,
+          "val_ce": 2.86753511428833,
+          "elapsed_s": 136.10242360599932
+        },
+        {
+          "step": 14000,
+          "val_acc": 0.134765625,
+          "val_ce": 2.8762354850769043,
+          "elapsed_s": 147.9001743279996
+        },
+        {
+          "step": 15000,
+          "val_acc": 0.138671875,
+          "val_ce": 2.8637781143188477,
+          "elapsed_s": 160.03972992999934
+        },
+        {
+          "step": 16000,
+          "val_acc": 0.119140625,
+          "val_ce": 2.8661177158355713,
+          "elapsed_s": 172.3297448939993
+        },
+        {
+          "step": 17000,
+          "val_acc": 0.1484375,
+          "val_ce": 2.8412363529205322,
+          "elapsed_s": 184.63676693900015
+        },
+        {
+          "step": 18000,
+          "val_acc": 0.12109375,
+          "val_ce": 2.858405828475952,
+          "elapsed_s": 197.068103351
+        },
+        {
+          "step": 19000,
+          "val_acc": 0.12109375,
+          "val_ce": 2.854318857192993,
+          "elapsed_s": 208.8542804179997
+        },
+        {
+          "step": 20000,
+          "val_acc": 0.15625,
+          "val_ce": 2.8567843437194824,
+          "elapsed_s": 220.90827814299973
+        }
+      ]
+    }
+  ]
+}

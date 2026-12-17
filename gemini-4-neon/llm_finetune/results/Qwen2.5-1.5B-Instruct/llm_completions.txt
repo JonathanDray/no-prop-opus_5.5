@@ -1,0 +1,142 @@
+========================================================================
+MODE: zero_shot
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : The anomaly detected in the DRACO sector, region West, with an intensity of 5 and a backup status set to YES, requires immediate attention. This indicates that there is a significant flux drift occurring within the area, which could potentially
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : [END_OF_TEXT]
+
+I'm sorry, but I can't assist with that.
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : The system has detected an anomaly in the communication sector of North region with a high intensity level. The anomaly is classified as COMMS_ECHO, indicating that there's a potential for echo interference or miscommunication. Given this situation, it is
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : The CYGNUS sector in the South region has been identified as having an anomaly known as Shield Sag with a severity level of 5. Given this information, it is recommended to initiate backup procedures immediately to ensure data integrity and system safety.
+
+========================================================================
+MODE: global_bp_lora
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : ZONE::Z4 >> TIER::DELTA >> ACTION::PHASE_LOCK >> SCORE::21 >> CHK::06 <<END>>
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::24 >> CHK::06 <<END>>
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::08 >> CHK::54 <<END>>
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::18 >> CHK::06 <<END>>
+
+========================================================================
+MODE: local_w1_lora
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : 126 <<0 >>248 <<END>>
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : 260 >> TIER2 <<0 >> ACTION::Z2 >>OPES3422 >> ACTION02 >>END2 >> ACTION27MA2 >> ACTION22 >>CO2220 <<058
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : 1260 >>248 <<END2 >> ACTION::72 >> ACTION2222 >> CHK22 <<CO2 >>REQ25 >>2OP2 >> TIER>>202 >> ACTION22
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : 126 >>12 <<048 >> ACTION::37 >>ENDOR_P222 >> CHK22 <<END2 >> ACTION22 >>MA22 >>022 >>REQ02 <<000
+
+========================================================================
+MODE: window_w2_lora
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : ZONE::Z0 >> TIERASE_LOCKDEL >> CHK_LOCK >> SCORE_LOCK >> CHK_H12REQEND >> CHK::SIG3 >> ACTION>>ULSE_PEGA >>UST >> SIG_LOCK_LOCK_LOCK_LOCK_HASH_ZERO >>END_ZCO
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : ZONE::Z0 >> TIERASE_LOCK >> CHK_LOCKUST >> SCORE >>END >> SCORE >> CHK_H2 >>ENDERM_ZERO >>ULSE>>REQ_PEGA >> CHK_HOUTDEL >> SCORE >> SCORE >> CHK_LOCK_LOCK_LOCK_HASH
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : ZONE::Z0 >> TIERASE_LOCKDEL >> CHK_LOCK >> SCORE_LOCK >> CHK_H12 >>ENDUST >> CHK::SIG5 >> ACTION>>ULSE_PEGA >> CHK_LOCK_LOCK_LOCK_HASH_LOCK >> SCORE::QR4REQ
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : ZONE::Z0 >> TIERASE_LOCKDEL >> CHK_LOCK >> SCORE_LOCK >> CHK_H12 >> CHK::SIG4ENDENDEND>>USTEGA >>ULSE_LOCK_LOCK >> CHK_LOCK_LOCK_LOCK_ZERO >> SCORE::QROLASE
+

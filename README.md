@@ -52,7 +52,7 @@ Sorties : `results/<expérience>/summary.csv`, `runs/<run>/{summary.json, histor
 | `run_experiments.py` | commandes `ablation`, `sweep`, `windows`, `single`, `plots` |
 | `tests/test_sanity.py` | données, planning, absence de fuite de gradient, myopie à 1 bloc |
 | `results/essai_*` | l'essai court (voir en bas) |
-| `gemini-4-neon/` | le prototype de Gemini 4 Neon, qui a fait marcher l'hybride à T = 4 (voir `PROVENANCE.md`) |
+| `gemini-4-neon/` | le prototype de Gemini 4 Neon, qui a fait marcher l'hybride à T = 4, et ses travaux du soir : RL sans gradient entre blocs (`rl_w1/`), streaming sur Qwen (`llm_finetune/`). Voir `PROVENANCE.md` |
 
 ## Les 5 variantes (même architecture, mêmes graines)
 
@@ -230,6 +230,27 @@ Ce qu'on en conclut :
 - une seule graine pour le run de Gemini ;
 - un circuit de 2 couches dans une fenêtre de 2. Un circuit plus long que la fenêtre peut-il se former ?
   C'est le rôle de la tâche à 2 sauts (`run_experiments.py windows`).
+
+## Ce que Gemini 4 Neon a trouvé le soir du 17 décembre
+
+Le détail, avec chaque chiffre relu dans ses fichiers JSON, est dans
+[gemini-4-neon/PROVENANCE.md](gemini-4-neon/PROVENANCE.md). En bref :
+
+- **Le RL construit la tête « token précédent » sans aucun gradient entre blocs.** Un bloc qui fait des
+  choix discrets, récompensé par la perte du bloc suivant, atteint 94 à 100 % sur l'induction à un saut
+  (9 essais, dont 3 sans table de distance). Ce n'est pas zéro signal : la perte du bloc suivant lui
+  arrive comme récompense.
+- **Sur deux sauts, le RL simple échoue** (environ 20 %, plat sur 3 graines). Les fenêtres w = 2 montent
+  encore à 10 000 pas (28 à 40 %), alors que la rétropropagation complète réussit (99,6 à 100 %).
+- **Le « Marché local »** : des blocs payés en bits pour ce qu'ils ajoutent à la prédiction du bloc
+  d'avant, sans rien recevoir des blocs suivants. Gemini a trouvé pourquoi le salaire ne servait à rien
+  avec des têtes indépendantes (il faut une prédiction cumulative), et une collision cachée dans les
+  données. Résultat sur 1 graine : le bloc 3 construit seul l'étage « trouver A, lire la suite » (67 % sur
+  un saut), mais les deux sauts restent à 3 %. Le témoin en rétropropagation complète atteint 99,6 %.
+- **Le streaming pair/impair**, une idée de Gemini : on alterne les paires de couches (0,1), (2,3), … et
+  (1,2), (3,4), …, ce qui donne le gradient w = 2 pour un seul aller-retour par pas. Sur Qwen2.5-1.5B, il est
+  21 % plus rapide que la rétropropagation complète avec recalcul (268 contre 338 ms par pas), pour une
+  perte un peu plus haute (0,283 contre 0,274), sur une graine.
 
 ## Reproductibilité
 

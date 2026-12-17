@@ -1,0 +1,109 @@
+{
+  "command": "python /mnt/c/Users/Utilisateur/.gemini/antigravity/scratch/noprop_hybrid/rl_w1/run_induction2.py --modes global_bp_3layer --seeds 0 --steps 10000 --batch-size 512 --d-model 128 --lr 3e-3 --weight-decay 0.0 --warmup-steps 200 --eval-every 1000 --vocab-size 32 --seq-len 32 --out-dir /mnt/c/Users/Utilisateur/.gemini/antigravity/scratch/noprop_hybrid/rl_w1/results_3_step0_bp_b512",
+  "args": {
+    "modes": [
+      "global_bp_3layer"
+    ],
+    "seeds": [
+      0
+    ],
+    "steps": 10000,
+    "batch_size": 512,
+    "group_size": 16,
+    "d_model": 128,
+    "lr": 0.003,
+    "weight_decay": 0.0,
+    "lr_rl": 0.002,
+    "warmup_steps": 200,
+    "entropy_coef": 0.02,
+    "eval_every": 1000,
+    "vocab_size": 32,
+    "seq_len": 32,
+    "b1_no_relbias": false,
+    "out_dir": "/mnt/c/Users/Utilisateur/.gemini/antigravity/scratch/noprop_hybrid/rl_w1/results_3_step0_bp_b512"
+  },
+  "device": "NVIDIA GeForce RTX 4060",
+  "runs": [
+    {
+      "mode": "global_bp_3layer",
+      "seed": 0,
+      "final": {
+        "step": 10000,
+        "val_acc": 0.140625,
+        "val_ce": 2.841195821762085,
+        "elapsed_s": 179.34554396099975
+      },
+      "first_step_ge_99": null,
+      "time_to_99_s": null,
+      "fwd_to_99": null,
+      "fwd_total": {
+        "b1": 5120000,
+        "b2": 5120000,
+        "b3": 5120000
+      },
+      "elapsed_s": 179.34554396099975,
+      "history": [
+        {
+          "step": 1000,
+          "val_acc": 0.12890625,
+          "val_ce": 2.955634355545044,
+          "elapsed_s": 18.138139300000148
+        },
+        {
+          "step": 2000,
+          "val_acc": 0.130859375,
+          "val_ce": 2.881251573562622,
+          "elapsed_s": 36.40129610399981
+        },
+        {
+          "step": 3000,
+          "val_acc": 0.13671875,
+          "val_ce": 2.896125078201294,
+          "elapsed_s": 54.095011919999706
+        },
+        {
+          "step": 4000,
+          "val_acc": 0.12890625,
+          "val_ce": 2.8885858058929443,
+          "elapsed_s": 72.11296712799958
+        },
+        {
+          "step": 5000,
+          "val_acc": 0.125,
+          "val_ce": 2.8733456134796143,
+          "elapsed_s": 89.96171065599992
+        },
+        {
+          "step": 6000,
+          "val_acc": 0.12890625,
+          "val_ce": 2.855619430541992,
+          "elapsed_s": 108.13326676899942
+        },
+        {
+          "step": 7000,
+          "val_acc": 0.123046875,
+          "val_ce": 2.85322904586792,
+          "elapsed_s": 125.76002362799954
+        },
+        {
+          "step": 8000,
+          "val_acc": 0.142578125,
+          "val_ce": 2.8552255630493164,
+          "elapsed_s": 143.93537796500004
+        },
+        {
+          "step": 9000,
+          "val_acc": 0.125,
+          "val_ce": 2.8673276901245117,
+          "elapsed_s": 161.57524534000004
+        },
+        {
+          "step": 10000,
+          "val_acc": 0.140625,
+          "val_ce": 2.841195821762085,
+          "elapsed_s": 179.34554396099975
+        }
+      ]
+    }
+  ]
+}

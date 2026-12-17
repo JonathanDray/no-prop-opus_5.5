@@ -1,0 +1,224 @@
+{
+  "zero_shot": {
+    "val_ce": 5.0457462981529835,
+    "val_ppl": 155.36020097537474,
+    "exact_match": 0.0,
+    "format_acc": 0.0,
+    "action_acc": 0.0,
+    "tier_acc": 0.0
+  },
+  "runs": [
+    {
+      "mode": "global_bp_lora",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "num_layers": 28,
+      "lora_rank": 8,
+      "final": {
+        "val_ce": 0.26020059185827565,
+        "val_ppl": 1.297190266376003,
+        "exact_match": 0.0,
+        "format_acc": 1.0,
+        "action_acc": 1.0,
+        "tier_acc": 0.65,
+        "step": 120,
+        "train_ce": 0.2566218972206116
+      },
+      "history": [
+        {
+          "val_ce": 0.34106125725178726,
+          "val_ppl": 1.4064393928354362,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.8,
+          "step": 40,
+          "train_ce": 0.3016030788421631
+        },
+        {
+          "val_ce": 0.2860489265387903,
+          "val_ppl": 1.3311575825921518,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.4,
+          "step": 80,
+          "train_ce": 0.2296149879693985
+        },
+        {
+          "val_ce": 0.26020059185827565,
+          "val_ppl": 1.297190266376003,
+          "exact_match": 0.0,
+          "format_acc": 1.0,
+          "action_acc": 1.0,
+          "tier_acc": 0.65,
+          "step": 120,
+          "train_ce": 0.2566218972206116
+        }
+      ],
+      "peak_vram_mb": 3822.65380859375,
+      "ms_per_step": 189.5460476667116
+    },
+    {
+      "mode": "local_w1_lora",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "num_layers": 28,
+      "lora_rank": 8,
+      "final": {
+        "val_ce": 3.4088285276924846,
+        "val_ppl": 30.229810122977113,
+        "exact_match": 0.0,
+        "format_acc": 0.0,
+        "action_acc": 0.0,
+        "tier_acc": 0.0,
+        "step": 120,
+        "train_ce": 3.3473734855651855
+      },
+      "history": [
+        {
+          "val_ce": 4.411109089526912,
+          "val_ppl": 82.3607583222638,
+          "exact_match": 0.0,
+          "format_acc": 0.0,
+          "action_acc": 0.0,
+          "tier_acc": 0.0,
+          "step": 40,
+          "train_ce": 4.441242694854736
+        },
+        {
+          "val_ce": 3.3427678722367054,
+          "val_ppl": 28.29734183757239,
+          "exact_match": 0.0,
+          "format_acc": 0.0,
+          "action_acc": 0.0,
+          "tier_acc": 0.0,
+          "step": 80,
+          "train_ce": 3.233436346054077
+        },
+        {
+          "val_ce": 3.4088285276924846,
+          "val_ppl": 30.229810122977113,
+          "exact_match": 0.0,
+          "format_acc": 0.0,
+          "action_acc": 0.0,
+          "tier_acc": 0.0,
+          "step": 120,
+          "train_ce": 3.3473734855651855
+        }
+      ],
+      "peak_vram_mb": 3823.63427734375,
+      "ms_per_step": 500.52234296669366
+    },
+    {
+      "mode": "window_w2_lora",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "num_layers": 28,
+      "lora_rank": 8,
+      "final": {
+        "val_ce": 1.9282724612033035,
+        "val_ppl": 6.877618619925044,
+        "exact_match": 0.0,
+        "format_acc": 0.0,
+        "action_acc": 0.0,
+        "tier_acc": 0.05,
+        "step": 120,
+        "train_ce": 2.0609424114227295
+      },
+      "history": [
+        {
+          "val_ce": 3.801286011074442,
+          "val_ppl": 44.75870769140701,
+          "exact_match": 0.0,
+          "format_acc": 0.0,
+          "action_acc": 0.0,
+          "tier_acc": 0.0,
+          "step": 40,
+          "train_ce": 3.9400367736816406
+        },
+        {
+          "val_ce": 3.3943640262975467,
+          "val_ppl": 29.795698167557656,
+          "exact_match": 0.0,
+          "format_acc": 0.0,
+          "action_acc": 0.0,
+          "tier_acc": 0.0,
+          "step": 80,
+          "train_ce": 3.600109100341797
+        },
+        {
+          "val_ce": 1.9282724612033035,
+          "val_ppl": 6.877618619925044,
+          "exact_match": 0.0,
+          "format_acc": 0.0,
+          "action_acc": 0.0,
+          "tier_acc": 0.05,
+          "step": 120,
+          "train_ce": 2.0609424114227295
+        }
+      ],
+      "peak_vram_mb": 3823.63427734375,
+      "ms_per_step": 656.0285513916824
+    }
+  ],
+  "vram_scaling": {
+    "global_bp_lora": [
+      {
+        "seq_len": 256,
+        "peak_vram_mb": 4449.771484375,
+        "activation_overhead_mb": 1474.78955078125,
+        "ms": 221.9460739979695,
+        "oom": false
+      },
+      {
+        "seq_len": 512,
+        "peak_vram_mb": 5678.90869140625,
+        "activation_overhead_mb": 2703.9267578125,
+        "ms": 341.04112700151745,
+        "oom": false
+      },
+      {
+        "seq_len": 1024,
+        "peak_vram_mb": 8241.97216796875,
+        "activation_overhead_mb": 5266.990234375,
+        "ms": 2355.8279190001485,
+        "oom": false
+      },
+      {
+        "seq_len": 2048,
+        "peak_vram_mb": 13194.97412109375,
+        "activation_overhead_mb": 10219.9921875,
+        "ms": 36124.15619699823,
+        "oom": false
+      }
+    ],
+    "window_w2_lora": [
+      {
+        "seq_len": 256,
+        "peak_vram_mb": 3790.6845703125,
+        "activation_overhead_mb": 815.70263671875,
+        "ms": 1379.1663930023788,
+        "oom": false
+      },
+      {
+        "seq_len": 512,
+        "peak_vram_mb": 4455.689453125,
+        "activation_overhead_mb": 1480.70751953125,
+        "ms": 2397.692531998473,
+        "oom": false
+      },
+      {
+        "seq_len": 1024,
+        "peak_vram_mb": 5793.72265625,
+        "activation_overhead_mb": 2818.74072265625,
+        "ms": 4605.3735009991215,
+        "oom": false
+      },
+      {
+        "seq_len": 2048,
+        "peak_vram_mb": 8454.7890625,
+        "activation_overhead_mb": 5479.80712890625,
+        "ms": 12476.651394001237,
+        "oom": false
+      }
+    ]
+  }
+}

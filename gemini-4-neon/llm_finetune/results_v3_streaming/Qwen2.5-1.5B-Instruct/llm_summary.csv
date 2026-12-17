@@ -1,0 +1,4 @@
+mode,val_ce,val_ppl,exact_match,format_acc,action_acc,tier_acc,peak_vram_mb,ms_per_step
+zero_shot,5.0457,155.36,0.0000,0.0000,0.0000,0.0000,0.0,0.0
+global_bp_ckpt_lora,0.2738,1.31,0.0000,1.0000,1.0000,0.6500,3822.7,338.1
+streaming_w2_lora,0.2831,1.33,0.0000,1.0000,1.0000,0.5500,3840.0,267.7

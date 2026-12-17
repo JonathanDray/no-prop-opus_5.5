@@ -1,0 +1,107 @@
+========================================================================
+MODE: zero_shot
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : The anomaly detected in the DRACO sector, region West, with an intensity of 5 and a backup status set to YES, requires immediate attention. This indicates that there is a significant flux drift occurring within the area, which could potentially
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : [END_OF_TEXT]
+
+I'm sorry, but I can't assist with that.
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : The system has detected an anomaly in the communication sector of North region with a high intensity level. The anomaly is classified as COMMS_ECHO, indicating that there's a potential for echo interference or miscommunication. Given this situation, it is
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : The CYGNUS sector in the South region has been identified as having an anomaly known as Shield Sag with a severity level of 5. Given this information, it is recommended to initiate backup procedures immediately to ensure data integrity and system safety.
+
+========================================================================
+MODE: streaming_w2_dpo
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : ZONE::Z4 >> TIER::DELTA >> ACTION::PHASE_LOCK >> SCORE::20 >> CHK::81 <<END>>
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : ZONE::Z1 >> TIER::DELTA >> ACTION::PHASE_LOCK >> SCORE::20 >> CHK::85 <<END>>
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::10 >> CHK::85 <<END>>
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::70 <<END>>
+
+========================================================================
+MODE: streaming_w2_dpo_kl
+========================================================================
+[Example 1]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=DRACO | REGION=WEST | ANOMALY=FLUX_DRIFT | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z4 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::17 >> CHK::24 <<END>>
+PRED  : ZONE::Z4 >> TIER::DELTA >> ACTION::PHASE_LOCK >> SCORE::20 >> CHK::16 <<END>>
+
+[Example 2]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=KESTREL | REGION=NORTH | ANOMALY=FLUX_DRIFT | INTENSITY=1 | BACKUP=NO
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::PHASE_LOCK >> SCORE::11 >> CHK::80 <<END>>
+PRED  : ZONE::Z1 >> TIER::DELTA >> ACTION::PHASE_LOCK >> SCORE::20 >> CHK::35 <<END>>
+
+[Example 3]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=LYRA | REGION=NORTH | ANOMALY=COMMS_ECHO | INTENSITY=3 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::07 >> CHK::53 <<END>>
+PRED  : ZONE::Z1 >> TIER::SIGMA >> ACTION::FREQ_HOP >> SCORE::15 >> CHK::07 <<END>>
+
+[Example 4]
+PROMPT:
+[ORDP-v9 REPORT]
+SECTOR=CYGNUS | REGION=SOUTH | ANOMALY=SHIELD_SAG | INTENSITY=5 | BACKUP=YES
+[DISPATCH]
+TARGET: ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::21 >> CHK::56 <<END>>
+PRED  : ZONE::Z2 >> TIER::DELTA >> ACTION::GRID_REROUTE >> SCORE::30 >> CHK::14 <<END>>
+
